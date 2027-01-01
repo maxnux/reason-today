@@ -33,7 +33,7 @@ Covered by automated tests: database rules, persistence, upgrade, tombstones, se
 ## Version 2.0.0 (2 January 2027)
 
 - Statements for any earlier day, by typing or voice, from the calendar or the **+** button. Future days are not offered.
-- First installation on a phone: Redmi Note 11T 5G, Android 13. The app starts. Google sign-in opened and returned without access, as expected while no OAuth client exists.
+- First installation on a phone (Android 13). The app starts. Google sign-in opened and returned without access, as expected while no OAuth client exists.
 - Sign-in errors name the missing Google setup. A token request that fails for an unclear reason is retried later.
 
 ## Not tested
