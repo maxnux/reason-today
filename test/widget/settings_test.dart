@@ -123,6 +123,49 @@ void main() {
     expect(find.text('Disconnected'), findsOneWidget);
   });
 
+  testApp('ended Google access is renewed with one button on Today', (
+    tester,
+    app,
+  ) async {
+    await openSettings(tester, app);
+    await tap(tester, 'Connect Google Account');
+    await tap(tester, 'Continue');
+    await tester.enterText(find.byType(TextField), _link);
+    await tap(tester, 'Open spreadsheet');
+    await tap(tester, 'Use this worksheet');
+    await tap(tester, 'Start');
+    await tap(tester, 'Today');
+    expect(find.text('Reconnect Google'), findsNothing);
+
+    app.auth.tokenError = const GoogleAuthException(
+      AuthErrorKind.reconnect,
+      'ended',
+    );
+    await app.journal.saveForDate('2026-03-10', 'Offline', InputType.text);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Reconnect Google'), findsOneWidget);
+    expect(app.sheets.journal, hasLength(1));
+
+    // Refused: explained, and the button stays.
+    app.auth.connectError = const GoogleAuthException(
+      AuthErrorKind.cancelled,
+      'No access given.',
+    );
+    await tap(tester, 'Reconnect Google');
+    expect(find.text('No access given.'), findsOneWidget);
+    await tap(tester, 'OK');
+    expect(find.text('Reconnect Google'), findsOneWidget);
+
+    app.auth
+      ..connectError = null
+      ..tokenError = null;
+    await tap(tester, 'Reconnect Google');
+    expect(find.text('Google is connected again.'), findsOneWidget);
+    expect(find.text('Reconnect Google'), findsNothing);
+    expect(app.sheets.journal, hasLength(2));
+  });
+
   testApp('a conflict is shown and can be decided', (tester, app) async {
     await app.journal.saveForDate('2026-03-01', 'Phone', InputType.text);
     await openSettings(tester, app);

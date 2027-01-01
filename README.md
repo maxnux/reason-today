@@ -4,7 +4,11 @@
 
 A private Android journal that asks one question a day, "What's the reason today?", and keeps one statement for each date. Everything is stored on the phone. An online backup to your own Google Spreadsheet is optional.
 
-Current version: **2.0.0**, Android only (Android 7.0 or newer). An iPhone version was set aside.
+Current version: **2.1.0**, Android only (Android 7.0 or newer). An iPhone version was set aside.
+
+**New in 2.1.0**
+
+- If Google ends the access, Today and Settings show a **Reconnect Google** button. Statements written meanwhile are sent afterwards.
 
 **New in 2.0.0**
 

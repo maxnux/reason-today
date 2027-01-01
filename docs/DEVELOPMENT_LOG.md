@@ -36,6 +36,10 @@ Covered by automated tests: database rules, persistence, upgrade, tombstones, se
 - First installation on a phone (Android 13). The app starts. Google sign-in opened and returned without access, as expected while no OAuth client exists.
 - Sign-in errors name the missing Google setup. A token request that fails for an unclear reason is retried later.
 
+## Version 2.1.0 (2 January 2027)
+
+- **Reconnect Google** button on Today and in Settings, shown only when Google has ended the access.
+
 ## Not tested
 
 These parts need a real phone or a real Google project. Tests use stand-ins for them.

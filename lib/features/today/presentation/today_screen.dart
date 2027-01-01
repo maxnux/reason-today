@@ -9,6 +9,7 @@ import '../../../core/utils/dates.dart';
 import '../../../data/models/journal_record.dart';
 import '../../../shared/widgets/dialogs.dart';
 import '../../../shared/widgets/input_chooser.dart';
+import '../../sync/presentation/reconnect_google.dart';
 import '../providers/today_providers.dart';
 
 class TodayScreen extends ConsumerWidget {
@@ -50,6 +51,7 @@ class TodayScreen extends ConsumerWidget {
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
+                        const ReconnectGoogle(margin: EdgeInsets.only(top: 20)),
                         SizedBox(height: constraints.maxHeight * 0.2),
                         entry.when(
                           data: (record) => record == null

@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/errors/app_exception.dart';
 import '../../../shared/widgets/dialogs.dart';
 import '../models/sync_models.dart';
 import '../providers/sync_controller.dart';
+import 'reconnect_google.dart';
 
 /// The Google Sheets part of Settings.
 class SyncSection extends ConsumerWidget {
@@ -23,39 +23,17 @@ class SyncSection extends ConsumerWidget {
     final colors = Theme.of(context).colorScheme;
 
     Future<void> connect() async {
-      if (!status.connected) {
-        final agreed = await confirm(
-          context,
-          title: 'Connect Google Sheets?',
-          message:
-              'Your statements will be sent to Google and stored in a '
-              'spreadsheet you choose. Google asks for access to your '
-              'spreadsheets; this app only opens the one you pick.',
-          action: 'Continue',
-        );
-        if (!agreed || !context.mounted) return;
-      }
-      try {
-        await controller.connect();
-      } catch (error) {
-        // Too long and too important for a message that disappears.
-        if (context.mounted) {
-          await showDialog<void>(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: const Text('Not connected'),
-              content: Text(userMessage(error)),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('OK'),
-                ),
-              ],
-            ),
-          );
-        }
-        return;
-      }
+      final agreed = await confirm(
+        context,
+        title: 'Connect Google Sheets?',
+        message:
+            'Your statements will be sent to Google and stored in a '
+            'spreadsheet you choose. Google asks for access to your '
+            'spreadsheets; this app only opens the one you pick.',
+        action: 'Continue',
+      );
+      if (!agreed || !context.mounted) return;
+      if (!await connectGoogle(context, ref)) return;
       if (status.target == null && context.mounted) {
         await context.push('/sheet-setup');
       }
@@ -122,13 +100,7 @@ class SyncSection extends ConsumerWidget {
             child: const Text('Disconnect'),
           ),
         ),
-        if (status.needsReconnect)
-          ListTile(
-            leading: Icon(Icons.warning_amber, color: colors.error),
-            title: const Text('Google access has ended'),
-            subtitle: const Text('Tap to connect again. Nothing is lost.'),
-            onTap: connect,
-          ),
+        const ReconnectGoogle(margin: EdgeInsets.fromLTRB(16, 8, 16, 8)),
         ListTile(
           leading: const Icon(Icons.table_view_outlined),
           title: Text(status.spreadsheetName ?? 'Choose a spreadsheet'),
