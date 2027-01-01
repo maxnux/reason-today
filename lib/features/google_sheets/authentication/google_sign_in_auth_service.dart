@@ -42,12 +42,22 @@ class GoogleSignInAuthService implements GoogleAuthService {
   });
 
   @override
-  Future<String> accessToken() => _translate(() async {
-    await _initialise();
-    final granted = await _authorization.authorizationForScopes(scopes);
-    if (granted == null) throw _reconnect;
-    return granted.accessToken;
-  });
+  Future<String> accessToken() async {
+    try {
+      await _initialise();
+      final granted = await _authorization.authorizationForScopes(scopes);
+      if (granted == null) throw _reconnect;
+      return granted.accessToken;
+    } on GoogleSignInException {
+      // Play services reports being offline as an unknown error, so this is
+      // worth repeating later.
+      throw const GoogleAuthException(
+        AuthErrorKind.unavailable,
+        'Google could not be reached. Your changes are saved and will sync '
+        'later.',
+      );
+    }
+  }
 
   @override
   Future<void> invalidate(String token) =>
@@ -88,20 +98,23 @@ class GoogleSignInAuthService implements GoogleAuthService {
       throw switch (error.code) {
         GoogleSignInExceptionCode.canceled => const GoogleAuthException(
           AuthErrorKind.cancelled,
-          'Google sign-in was cancelled. If you did not cancel it, check that '
-          'the OAuth client matches this app (see the Google setup guide).',
+          'Google did not give access.\n\n'
+          'If you closed the Google window yourself, just try again. '
+          'Otherwise the one-time Google setup for this app is missing or not '
+          'complete. The setup guide (GOOGLE_SETUP) explains it.',
         ),
         GoogleSignInExceptionCode.clientConfigurationError ||
-        GoogleSignInExceptionCode.providerConfigurationError =>
-          const GoogleAuthException(
-            AuthErrorKind.notConfigured,
-            'Google sign-in is not set up for this build yet. Follow the '
-            'Google setup guide that comes with the app.',
-          ),
+        GoogleSignInExceptionCode.providerConfigurationError ||
+        GoogleSignInExceptionCode.unknownError => const GoogleAuthException(
+          AuthErrorKind.notConfigured,
+          'Google refused the connection. Usually the one-time Google setup '
+          'for this app is missing or not complete. The setup guide '
+          '(GOOGLE_SETUP) explains it. Also check your internet connection.',
+        ),
         _ => const GoogleAuthException(
           AuthErrorKind.unavailable,
-          'Google sign-in is not available right now. Check your connection '
-          'and the Google setup guide.',
+          'Google sign-in is not available right now. Check your internet '
+          'connection and try again.',
         ),
       };
     }

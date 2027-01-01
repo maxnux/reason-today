@@ -8,6 +8,8 @@ import '../../../core/services/providers.dart';
 import '../../../core/utils/dates.dart';
 import '../../../data/models/journal_record.dart';
 import '../../../shared/widgets/dialogs.dart';
+import '../../../shared/widgets/input_chooser.dart';
+import '../../today/providers/today_providers.dart';
 import '../providers/history_providers.dart';
 import 'month_calendar.dart';
 
@@ -28,11 +30,46 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     super.dispose();
   }
 
+  /// A day that already has a statement is opened instead of overwritten.
+  Future<void> _addPreviousDay() async {
+    final today = tryParseDateKey(ref.read(todayProvider))!;
+    final picked = await showDatePicker(
+      context: context,
+      helpText: 'Which day?',
+      firstDate: DateTime(1900),
+      lastDate: today,
+      initialDate: DateTime(today.year, today.month, today.day - 1),
+    );
+    if (picked == null) return;
+    final date = dateKey(picked);
+    final existing = await ref.read(journalProvider).findByDate(date);
+    if (!mounted) return;
+    if (existing != null) {
+      await context.push('/entry/$date');
+    } else {
+      await chooseInput(
+        context,
+        date,
+        message: DateFormat('EEEE, d MMMM yyyy').format(picked),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final query = _search.text.trim();
     return Scaffold(
-      appBar: AppBar(title: const Text('History')),
+      appBar: AppBar(
+        title: const Text('History'),
+        actions: [
+          IconButton(
+            tooltip: 'Add a previous day',
+            icon: const Icon(Icons.add),
+            onPressed: _addPreviousDay,
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

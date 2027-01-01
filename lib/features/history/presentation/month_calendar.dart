@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app/theme/app_theme.dart';
@@ -97,7 +98,7 @@ class _MonthCalendarState extends ConsumerState<MonthCalendar> {
           padding: EdgeInsets.symmetric(vertical: 16),
           child: Divider(),
         ),
-        _details(records[_selected]),
+        _details(records[_selected], today),
       ],
     );
   }
@@ -118,7 +119,7 @@ class _MonthCalendarState extends ConsumerState<MonthCalendar> {
     );
   }
 
-  Widget _details(JournalRecord? record) {
+  Widget _details(JournalRecord? record, String today) {
     final colors = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -139,12 +140,29 @@ class _MonthCalendarState extends ConsumerState<MonthCalendar> {
           ],
         ),
         const SizedBox(height: 4),
-        if (record == null)
+        if (record == null && _selected.compareTo(today) > 0)
+          Text(
+            'This day has not come yet.',
+            style: TextStyle(color: colors.onSurfaceVariant),
+          )
+        else if (record == null) ...[
           Text(
             'Nothing was written on this day.',
             style: TextStyle(color: colors.onSurfaceVariant),
-          )
-        else
+          ),
+          const SizedBox(height: 16),
+          FilledButton.tonalIcon(
+            onPressed: () => context.push('/write/$_selected'),
+            icon: const Icon(Icons.edit_outlined),
+            label: const Text('Write for this day'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () => context.push('/voice/$_selected'),
+            icon: const Icon(Icons.mic_none),
+            label: const Text('Record for this day'),
+          ),
+        ] else
           SelectableText(
             record.statement,
             style: AppTheme.words(context, size: 19),

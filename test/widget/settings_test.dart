@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reason_today/data/models/journal_record.dart';
+import 'package:reason_today/features/google_sheets/authentication/google_auth_service.dart';
 import 'package:reason_today/features/settings/presentation/lock_screen.dart';
 import 'package:reason_today/features/settings/services/app_lock.dart';
 
@@ -103,6 +104,23 @@ void main() {
     await tap(tester, 'Disconnect');
     expect(find.text('Disconnected'), findsOneWidget);
     expect(await app.journal.allRecords(), hasLength(2));
+  });
+
+  testApp('a refused Google connection is explained until dismissed', (
+    tester,
+    app,
+  ) async {
+    app.auth.connectError = const GoogleAuthException(
+      AuthErrorKind.notConfigured,
+      'Setup is missing.',
+    );
+    await openSettings(tester, app);
+    await tap(tester, 'Connect Google Account');
+    await tap(tester, 'Continue');
+    await tester.pump(const Duration(seconds: 10));
+    expect(find.text('Setup is missing.'), findsOneWidget);
+    await tap(tester, 'OK');
+    expect(find.text('Disconnected'), findsOneWidget);
   });
 
   testApp('a conflict is shown and can be decided', (tester, app) async {

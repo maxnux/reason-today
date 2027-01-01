@@ -8,6 +8,7 @@ import '../../../core/services/providers.dart';
 import '../../../core/utils/dates.dart';
 import '../../../data/models/journal_record.dart';
 import '../../../shared/widgets/dialogs.dart';
+import '../../../shared/widgets/input_chooser.dart';
 import '../providers/today_providers.dart';
 
 class TodayScreen extends ConsumerWidget {
@@ -153,7 +154,12 @@ class _Written extends ConsumerWidget {
               label: const Text('Edit'),
             ),
             OutlinedButton.icon(
-              onPressed: () => _replace(context),
+              onPressed: () => chooseInput(
+                context,
+                date,
+                message: "Today's statement stays until you save the new one.",
+                replacing: true,
+              ),
               icon: const Icon(Icons.refresh),
               label: const Text('Replace'),
             ),
@@ -176,38 +182,5 @@ class _Written extends ConsumerWidget {
         ),
       ],
     );
-  }
-
-  Future<void> _replace(BuildContext context) async {
-    final route = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(24, 0, 24, 8),
-              child: Text(
-                "Today's statement stays until you save the new one.",
-              ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.mic_none),
-              title: const Text('Record with Voice'),
-              onTap: () => Navigator.pop(context, 'voice'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.edit_outlined),
-              title: const Text('Write Something'),
-              onTap: () => Navigator.pop(context, 'write'),
-            ),
-            const SizedBox(height: 12),
-          ],
-        ),
-      ),
-    );
-    if (route == null || !context.mounted) return;
-    await context.push('/$route/${record.entryDate}?replace=1');
   }
 }

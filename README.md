@@ -4,7 +4,12 @@
 
 A private Android journal that asks one question a day, "What's the reason today?", and keeps one statement for each date. Everything is stored on the phone. An online backup to your own Google Spreadsheet is optional.
 
-Version 1 is Android only (Android 7.0 or newer). An iPhone version was set aside.
+Current version: **2.0.0**, Android only (Android 7.0 or newer). An iPhone version was set aside.
+
+**New in 2.0.0**
+
+- Statements can be added for any earlier day: use **+** in History, or tap an empty day in the calendar. Future days stay closed.
+- A refused Google connection is explained in a window that stays open.
 
 - [Google Sheets setup](docs/GOOGLE_SETUP.md)
 - [Development log, test results and what is untested](docs/DEVELOPMENT_LOG.md)
@@ -149,7 +154,7 @@ Riverpod stays at 2.6 because version 3 could not be resolved together with the 
 
 | Problem | Try |
 |---|---|
-| "Google sign-in was cancelled" although you did not cancel | Package name or SHA-1 of the Android OAuth client does not match. See the Google guide. |
+| "Google did not give access" or "Google refused the connection" | The one-time Google setup is missing, or the package name or SHA-1 of the Android OAuth client does not match. See the Google guide. |
 | "This Google account cannot edit the spreadsheet…" | Enable the Google Sheets API, or open the sheet with the connected account. |
 | "Google access has ended" every week | The Google project is still in *Testing*. See the Google guide. |
 | Voice says it cannot recognise a language offline | Download the language, or allow online recognition. |

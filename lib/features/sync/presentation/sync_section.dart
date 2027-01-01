@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/errors/app_exception.dart';
 import '../../../shared/widgets/dialogs.dart';
 import '../models/sync_models.dart';
 import '../providers/sync_controller.dart';
@@ -34,11 +35,28 @@ class SyncSection extends ConsumerWidget {
         );
         if (!agreed || !context.mounted) return;
       }
-      final done = await guarded(context, () async {
+      try {
         await controller.connect();
-        return true;
-      });
-      if (done == true && status.target == null && context.mounted) {
+      } catch (error) {
+        // Too long and too important for a message that disappears.
+        if (context.mounted) {
+          await showDialog<void>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Not connected'),
+              content: Text(userMessage(error)),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('OK'),
+                ),
+              ],
+            ),
+          );
+        }
+        return;
+      }
+      if (status.target == null && context.mounted) {
         await context.push('/sheet-setup');
       }
     }

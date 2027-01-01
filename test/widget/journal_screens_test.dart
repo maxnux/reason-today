@@ -297,6 +297,88 @@ void main() {
     });
   });
 
+  group('previous days', () {
+    testApp('can be written from the calendar, future days cannot', (
+      tester,
+      app,
+    ) async {
+      await app.launch(tester);
+      await tap(tester, 'History');
+      await tap(tester, 'Calendar');
+      await tap(tester, '12');
+      expect(find.text('This day has not come yet.'), findsOneWidget);
+      expect(find.text('Write for this day'), findsNothing);
+      await tap(tester, '5');
+      await tap(tester, 'Write for this day');
+      expect(find.text('Thursday, 5 March'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Remembered later');
+      await tester.pump();
+      await tap(tester, 'Save');
+      expect(find.text('Remembered later'), findsOneWidget);
+      final saved = (await app.journal.findByDate('2026-03-05'))!;
+      expect(saved.createdAt, app.clock.now.millisecondsSinceEpoch);
+      expect(await app.journal.findByDate(today), isNull);
+    });
+
+    testApp('can be spoken from the calendar', (tester, app) async {
+      await app.launch(tester);
+      await tap(tester, 'History');
+      await tap(tester, 'Calendar');
+      await tap(tester, '5');
+      await tap(tester, 'Record for this day');
+      expect(find.text('Voice, 5 March'), findsOneWidget);
+      app.speech.listener!.onText('spoken later');
+      app.speech.listener!.onDone();
+      await tester.pumpAndSettle();
+      await tap(tester, 'Check and save');
+      await tap(tester, 'Save');
+      final saved = (await app.journal.findByDate('2026-03-05'))!;
+      expect(saved.inputType, InputType.voice);
+    });
+
+    testApp('can be decades ago', (tester, app) async {
+      await app.launch(tester);
+      await tap(tester, 'History');
+      await tester.tap(find.byTooltip('Add a previous day'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.edit_outlined).last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, '15/08/1995');
+      await tap(tester, 'OK');
+      await tap(tester, 'Write Something');
+      await tester.enterText(find.byType(TextField), 'Long ago');
+      await tester.pump();
+      await tap(tester, 'Save');
+      expect(
+        (await app.journal.findByDate('1995-08-15'))!.statement,
+        'Long ago',
+      );
+      expect(find.text('Tuesday, 15 Aug 1995'), findsOneWidget);
+    });
+
+    testApp('can be added with the plus button', (tester, app) async {
+      await app.launch(tester);
+      await tap(tester, 'History');
+      await tester.tap(find.byTooltip('Add a previous day'));
+      await tester.pumpAndSettle();
+      await tap(tester, 'OK');
+      await tap(tester, 'Write Something');
+      await tester.enterText(find.byType(TextField), 'Yesterday');
+      await tester.pump();
+      await tap(tester, 'Save');
+      expect(
+        (await app.journal.findByDate('2026-03-09'))!.statement,
+        'Yesterday',
+      );
+
+      await tester.tap(find.byTooltip('Add a previous day'));
+      await tester.pumpAndSettle();
+      await tap(tester, 'OK');
+      expect(find.text('9 March 2026'), findsOneWidget);
+      expect(find.text('Write Something'), findsNothing);
+    });
+  });
+
   for (final (name, size, scale) in [
     ('small phone with large text', const Size(320, 568), 2.0),
     ('landscape', const Size(800, 360), 1.0),

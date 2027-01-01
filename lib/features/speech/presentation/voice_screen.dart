@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/services/providers.dart';
+import '../../../core/utils/dates.dart';
 import '../../../shared/widgets/dialogs.dart';
 import '../services/speech_service.dart';
 
@@ -207,7 +209,9 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen>
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          title: const Text('Voice'),
+          title: Text(
+            'Voice, ${DateFormat('d MMMM').format(tryParseDateKey(widget.date)!)}',
+          ),
           actions: [
             TextButton(onPressed: _leave, child: const Text('Cancel')),
             const SizedBox(width: 12),
